@@ -1,0 +1,59 @@
+import { Request, Response } from 'express';
+import * as notesService from '../services/notes.service.js';
+import { NoteInput, Tag, TAGS } from '../services/notes.service.js';
+import { AppError } from '../utils/AppError.js';
+
+const TAG_ERROR = `Tag must be one of: ${TAGS.join(', ')}`;
+
+const isTag = (value: unknown): value is Tag => TAGS.includes(value as Tag);
+
+/** Reads :id from the URL. "abc" or "0" gives 400. */
+const readNoteId = (req: Request) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new AppError(400, 'Invalid note id');
+  return id;
+};
+
+/** Checks the body of create/edit. Title is required, tag must be Work/Study/Personal. */
+const readNoteInput = (req: Request): NoteInput => {
+  const { title, content = '', tag = 'Personal' } = req.body ?? {};
+  if (typeof title !== 'string' || !title.trim() || title.length > 200) {
+    throw new AppError(400, 'Title is required (max 200 characters)');
+  }
+  if (typeof content !== 'string') throw new AppError(400, 'Content must be text');
+  if (!isTag(tag)) throw new AppError(400, TAG_ERROR);
+  return { title: title.trim(), content, tag };
+};
+
+/** GET /api/notes?search=react&tag=Study */
+export const listNotes = async (req: Request, res: Response) => {
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const { tag } = req.query;
+  if (tag !== undefined && !isTag(tag)) throw new AppError(400, TAG_ERROR);
+  const notes = await notesService.listNotes(req.userId as number, search || undefined, tag);
+  res.status(200).json({ notes });
+};
+
+/** GET /api/notes/:id */
+export const getNote = async (req: Request, res: Response) => {
+  const note = await notesService.getNote(req.userId as number, readNoteId(req));
+  res.status(200).json({ note });
+};
+
+/** POST /api/notes */
+export const createNote = async (req: Request, res: Response) => {
+  const note = await notesService.createNote(req.userId as number, readNoteInput(req));
+  res.status(201).json({ note });
+};
+
+/** PUT /api/notes/:id */
+export const updateNote = async (req: Request, res: Response) => {
+  const note = await notesService.updateNote(req.userId as number, readNoteId(req), readNoteInput(req));
+  res.status(200).json({ note });
+};
+
+/** DELETE /api/notes/:id */
+export const deleteNote = async (req: Request, res: Response) => {
+  await notesService.deleteNote(req.userId as number, readNoteId(req));
+  res.status(204).send();
+};
