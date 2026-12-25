@@ -1,0 +1,25 @@
+.notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-filters {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+/* Mobile: filters one under the other */
+@media (max-width: 600px) {
+  .notes-filters {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,26 @@
+.ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.ai-panel h2 {
+  margin: 0;
+}
+
+.ai-result {
+  padding: 12px;
+  border-radius: 8px;
+  background: #eef2ff;
+  white-space: pre-wrap; /* keep the AI's line breaks and bullet points */
+}
+
+.ai-ask {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-ask button {
+  white-space: nowrap;
+}
