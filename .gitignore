@@ -1,0 +1,15 @@
+# dependencies (reinstall with npm install)
+node_modules/
+
+# secret keys - never upload
+.env
+
+# build output
+dist/
+build/
+
+# logs and editor files
+*.log
+.DS_Store
+.idea/
+.vscode/
