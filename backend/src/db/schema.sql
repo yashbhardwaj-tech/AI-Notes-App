@@ -1,0 +1,27 @@
+-- Run once to create the tables:
+-- psql "$DATABASE_URL" -f src/db/schema.sql
+
+-- Users who can log in
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL PRIMARY KEY,             -- primary key: unique id of each user
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(255) NOT NULL UNIQUE,   -- unique: no two users with the same email
+  password_hash TEXT NOT NULL,                  -- hashed with bcrypt, never plain text
+  created_at    TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- Notes, each owned by one user
+CREATE TABLE IF NOT EXISTS notes (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- foreign key to users
+  title      VARCHAR(200) NOT NULL,
+  content    TEXT NOT NULL DEFAULT '',
+  tag        VARCHAR(20) NOT NULL DEFAULT 'Personal'
+             CHECK (tag IN ('Work', 'Study', 'Personal')),             -- only these 3 tags
+  summary    TEXT,                                                     -- saved AI summary (can be empty)
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- Makes "get all notes of a user" fast
+CREATE INDEX IF NOT EXISTS idx_notes_user_id ON notes(user_id);
