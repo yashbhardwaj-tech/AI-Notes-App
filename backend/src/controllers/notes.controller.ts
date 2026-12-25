@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import * as notesService from '../services/notes.service.js';
 import { NoteInput, Tag, TAGS } from '../services/notes.service.js';
 import { AppError } from '../utils/AppError.js';
+import * as aiService from '../services/ai.service.js';
 
 const TAG_ERROR = `Tag must be one of: ${TAGS.join(', ')}`;
 
@@ -56,4 +57,34 @@ export const updateNote = async (req: Request, res: Response) => {
 export const deleteNote = async (req: Request, res: Response) => {
   await notesService.deleteNote(req.userId as number, readNoteId(req));
   res.status(204).send();
+};
+
+/** POST /api/notes/:id/summary */
+export const summariseNote = async (req: Request, res: Response) => {
+  const userId = req.userId as number;
+  const noteId = readNoteId(req);
+  const note = await notesService.getNote(userId, noteId); // also checks it's your note
+
+  if (note.summary) {
+    res.status(200).json({ summary: note.summary, cached: true }); // saved one, no AI call
+    return;
+  }
+  if (!note.content.trim()) throw new AppError(400, 'Add some text to the note first');
+
+  const summary = await aiService.summarise(note.content);
+  await notesService.saveSummary(userId, noteId, summary);
+  res.status(200).json({ summary, cached: false });
+};
+
+/** POST /api/notes/:id/ask  body: { "question": "..." } */
+export const askNote = async (req: Request, res: Response) => {
+  const { question } = req.body ?? {};
+  if (typeof question !== 'string' || !question.trim() || question.length > 500) {
+    throw new AppError(400, 'Question is required (max 500 characters)');
+  }
+  const note = await notesService.getNote(req.userId as number, readNoteId(req));
+  if (!note.content.trim()) throw new AppError(400, 'Add some text to the note first');
+
+  const answer = await aiService.answerQuestion(note.content, question.trim());
+  res.status(200).json({ answer });
 };

@@ -66,3 +66,8 @@ export const deleteNote = async (userId: number, noteId: number) => {
   const result = await pool.query('DELETE FROM notes WHERE id = $1 AND user_id = $2', [noteId, userId]);
   if (result.rowCount === 0) throw new AppError(404, 'Note not found');
 };
+
+/** Saves the AI summary so we don't call the AI again for the same text. */
+export const saveSummary = async (userId: number, noteId: number, summary: string) => {
+  await pool.query('UPDATE notes SET summary = $1 WHERE id = $2 AND user_id = $3', [summary, noteId, userId]);
+};
