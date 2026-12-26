@@ -1,8 +1,10 @@
 # dependencies (reinstall with npm install)
 node_modules/
 
-# secret keys - never upload
+# secret keys - never upload (.env.example is the only one that is safe)
 .env
+.env.*
+!.env.example
 
 # build output
 dist/

@@ -7,8 +7,9 @@ import { errorHandler } from './middleware/error.middleware.js';
 
 const app = express();
 
-// Allow only our React website to call this API
-app.use(cors({ origin: process.env.CLIENT_URL }));
+// Allow only our React website to call this API.
+// A "/" at the end of CLIENT_URL would make the browser block every call, so we remove it.
+app.use(cors({ origin: process.env.CLIENT_URL?.replace(/\/+$/, '') }));
 
 // Read JSON from request bodies (req.body)
 app.use(express.json());

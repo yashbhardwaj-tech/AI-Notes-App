@@ -1,5 +1,5 @@
--- Run once to create the tables:
--- psql "$DATABASE_URL" -f src/db/schema.sql
+-- The server runs this file on every start (see db/index.ts).
+-- "IF NOT EXISTS" makes that safe: existing tables and data are never touched.
 
 -- Users who can log in
 CREATE TABLE IF NOT EXISTS users (
