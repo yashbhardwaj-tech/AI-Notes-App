@@ -2,7 +2,7 @@
 
 A full stack notes app. Users sign up, write notes, organise them with tags, search them, and use AI to **summarise a note** or **ask questions about it**.
 
-**Live demo:** _coming soon_
+**Live demo:** https://ai-notes-app-xi-nine.vercel.app (first load can take ~50 seconds while the free backend wakes up)
 
 > The backend runs on a free plan that sleeps when idle, so the first request can take about 50 seconds.
 
