@@ -1,0 +1,46 @@
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chips .chip {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.tag-chips .chip:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.tag-chips .chip.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tag-chips .chip-work.active {
+  background: var(--work-soft);
+  border-color: var(--work);
+  color: var(--work);
+}
+
+.tag-chips .chip-study.active {
+  background: var(--study-soft);
+  border-color: var(--study);
+  color: var(--study);
+}
+
+.tag-chips .chip-personal.active {
+  background: var(--personal-soft);
+  border-color: var(--personal);
+  color: var(--personal);
+}
