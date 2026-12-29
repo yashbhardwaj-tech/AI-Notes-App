@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/AuthLayout';
 import { useAuth } from '../context/useAuth';
 import { errorMessage } from '../utils/errorMessage';
-import './AuthPages.css';
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -30,25 +30,40 @@ export function LoginPage() {
   };
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <form className="card auth-form" onSubmit={handleSubmit}>
-        <h1>Login</h1>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <h2>Welcome back 👋</h2>
+        <p className="muted auth-subtitle">Log in to see your notes.</p>
+        <label>
+          Email
+          <input
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            placeholder="Your password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </label>
         {error && <p className="error">{error}</p>}
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Logging in...' : 'Login'}
+          {submitting ? 'Logging in…' : 'Log in'}
         </button>
-        <p className="muted">
-          No account? <Link to="/signup">Sign up</Link>
+        <p className="muted auth-switch">
+          No account? <Link to="/signup">Create one</Link>
         </p>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

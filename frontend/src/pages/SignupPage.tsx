@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '../components/AuthLayout';
 import { useAuth } from '../context/useAuth';
 import { errorMessage } from '../utils/errorMessage';
-import './AuthPages.css';
 
 export function SignupPage() {
   const { user, signup } = useAuth();
@@ -31,27 +31,51 @@ export function SignupPage() {
   };
 
   return (
-    <main className="auth-page">
+    <AuthLayout>
       <form className="card auth-form" onSubmit={handleSubmit}>
-        <h1>Sign up</h1>
-        <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input
-          type="password"
-          placeholder="Password (min 6 characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={6}
-          required
-        />
+        <h2>Create your account</h2>
+        <p className="muted auth-subtitle">It's free and takes 10 seconds.</p>
+        <label>
+          Name
+          <input
+            placeholder="Your name"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Email
+          <input
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            placeholder="At least 6 characters"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={6}
+            required
+          />
+        </label>
         {error && <p className="error">{error}</p>}
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Creating account...' : 'Sign up'}
+          {submitting ? 'Creating account…' : 'Sign up'}
         </button>
-        <p className="muted">
-          Have an account? <Link to="/login">Login</Link>
+        <p className="muted auth-switch">
+          Have an account? <Link to="/login">Log in</Link>
         </p>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

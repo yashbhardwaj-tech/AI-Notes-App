@@ -1,16 +1,176 @@
-.editor {
+.editor-topbar {
+  position: sticky;
+  top: 59px; /* below the navbar */
+  z-index: 5;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+  margin: -12px 0 16px;
+  padding: 12px 0;
+  background: var(--bg);
 }
 
-.editor-title {
-  font-size: 1.3rem;
+/* "← All notes" as a soft pill button, like the other buttons */
+.editor-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.editor-back:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.editor-back-arrow {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.85rem;
+  transition: transform 0.15s ease;
+}
+
+.editor-back:hover .editor-back-arrow {
+  transform: translateX(-3px);
+  background: var(--surface);
 }
 
 .editor-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.editor-status {
+  margin-right: 4px;
+  color: var(--success);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.editor-status.unsaved {
+  color: var(--personal);
+}
+
+/* Editor on the left, AI panel on the right */
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 20px;
+}
+
+.editor-layout aside {
+  position: sticky;
+  top: 130px;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+
+/* Title and text look like a page, not like form boxes */
+.editor-title,
+.editor-content {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.editor-title:focus,
+.editor-content:focus {
+  box-shadow: none;
+}
+
+.editor-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.editor-content {
+  min-height: 50vh;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.editor-footer {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.editor-ai-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 20px;
+  border-style: dashed;
+  text-align: center;
+}
+
+.editor-ai-locked span {
+  font-size: 1.8rem;
+}
+
+.editor-ai-locked h2 {
+  font-size: 1.1rem;
+}
+
+.editor-ai-locked p {
+  margin: 0;
+}
+
+/* Tablet and mobile: AI panel goes under the editor */
+@media (max-width: 900px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-layout aside {
+    position: static;
+  }
+
+  .editor-content {
+    min-height: 40vh;
+  }
+}
+
+@media (max-width: 600px) {
+  .editor-status {
+    display: none;
+  }
+
+  .editor {
+    padding: 18px;
+  }
+
+  .editor-title {
+    font-size: 1.4rem;
+  }
 }

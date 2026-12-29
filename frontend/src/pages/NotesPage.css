@@ -1,25 +1,86 @@
 .notes-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.notes-filters {
-  display: grid;
-  grid-template-columns: 1fr 160px;
+.notes-header h1 {
+  font-size: 1.9rem;
+}
+
+.notes-header p {
+  margin: 6px 0 0;
+}
+
+.notes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.notes-search {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.notes-search span {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.notes-search input {
+  padding-left: 40px;
 }
 
 .notes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
-/* Mobile: filters one under the other */
+.notes-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 20px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.notes-empty-icon {
+  font-size: 2.6rem;
+}
+
+.notes-empty p {
+  max-width: 340px;
+  margin: 0 0 8px;
+}
+
+/* Mobile: the "New note" button floats at the bottom right */
 @media (max-width: 600px) {
-  .notes-filters {
-    grid-template-columns: 1fr;
+  .notes-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .notes-new-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 5;
+    padding: 14px 20px;
+    border-radius: 999px;
+    box-shadow: var(--shadow-md);
   }
 }

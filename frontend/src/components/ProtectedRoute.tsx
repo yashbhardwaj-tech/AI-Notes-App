@@ -5,7 +5,13 @@ import { useAuth } from '../context/useAuth';
 export function ProtectedRoute() {
   const { user, loading } = useAuth();
 
-  if (loading) return <p className="page muted">Loading...</p>;
+  if (loading) {
+    return (
+      <div className="full-center" aria-label="Loading">
+        <div className="spinner" />
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <Outlet />;
 }
