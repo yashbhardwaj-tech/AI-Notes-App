@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { loginRequest, meRequest, signupRequest } from '../api/auth.api';
 import { tokenStorage } from '../api/client';
+import { notesCache } from '../api/notesCache';
 import type { User } from '../types';
 import { AuthContext } from './authContext';
 
@@ -22,17 +23,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const { user, token } = await loginRequest(email, password);
+    notesCache.clear();
     tokenStorage.set(token);
     setUser(user);
   }, []);
 
   const signup = useCallback(async (name: string, email: string, password: string) => {
     const { user, token } = await signupRequest(name, email, password);
+    notesCache.clear();
     tokenStorage.set(token);
     setUser(user);
   }, []);
 
   const logout = useCallback(() => {
+    notesCache.clear();
     tokenStorage.clear();
     setUser(null);
   }, []);

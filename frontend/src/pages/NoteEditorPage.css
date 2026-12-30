@@ -1,3 +1,14 @@
+/* The editor gets a wider page than the notes list; the navbar follows so the edges line up */
+.editor-page,
+body:has(.editor-page) .navbar-inner {
+  max-width: 1280px;
+}
+
+.editor-page {
+  padding-top: 36px;
+  padding-bottom: 96px;
+}
+
 .editor-topbar {
   position: sticky;
   top: 59px; /* below the navbar */
@@ -6,7 +17,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -12px 0 16px;
+  margin: -12px 0 20px;
   padding: 12px 0;
   background: var(--bg);
 }
@@ -56,11 +67,11 @@
 .editor-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .editor-status {
-  margin-right: 4px;
+  margin-right: 8px;
   color: var(--success);
   font-size: 0.85rem;
   font-weight: 500;
@@ -75,19 +86,19 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
-  gap: 20px;
+  gap: 40px;
 }
 
 .editor-layout aside {
   position: sticky;
-  top: 130px;
+  top: 136px;
 }
 
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 24px;
+  gap: 28px;
+  padding: 48px 56px 28px;
 }
 
 /* Title and text look like a page, not like form boxes */
@@ -104,22 +115,24 @@
 }
 
 .editor-title {
-  font-size: 1.7rem;
+  font-size: 2.25rem;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
 .editor-content {
-  min-height: 50vh;
-  font-size: 1.02rem;
-  line-height: 1.7;
-  resize: vertical;
+  min-height: 56vh;
+  font-size: 1.08rem;
+  line-height: 1.85;
+  resize: none;
+  field-sizing: content; /* grows with the text, so long notes scroll with the page */
 }
 
 .editor-footer {
   display: flex;
   justify-content: space-between;
-  padding-top: 12px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
   font-size: 0.82rem;
 }
@@ -128,14 +141,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 32px 20px;
+  gap: 14px;
+  padding: 56px 32px;
   border-style: dashed;
   text-align: center;
 }
 
 .editor-ai-locked span {
-  font-size: 1.8rem;
+  font-size: 2.2rem;
 }
 
 .editor-ai-locked h2 {
@@ -144,12 +157,29 @@
 
 .editor-ai-locked p {
   margin: 0;
+  line-height: 1.6;
+}
+
+/* Small laptops: a bit less padding so the title and text keep their width */
+@media (max-width: 1200px) {
+  .editor-layout {
+    gap: 28px;
+  }
+
+  .editor {
+    padding: 40px 40px 24px;
+  }
+
+  .editor-title {
+    font-size: 1.9rem;
+  }
 }
 
 /* Tablet and mobile: AI panel goes under the editor */
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .editor-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 
   .editor-layout aside {
@@ -166,11 +196,17 @@
     display: none;
   }
 
+  .editor-page {
+    padding-top: 24px;
+    padding-bottom: 56px;
+  }
+
   .editor {
-    padding: 18px;
+    gap: 22px;
+    padding: 28px 22px 20px;
   }
 
   .editor-title {
-    font-size: 1.4rem;
+    font-size: 1.65rem;
   }
 }

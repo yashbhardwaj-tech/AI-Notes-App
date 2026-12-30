@@ -1,7 +1,8 @@
 .ai-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
+  padding: 28px 24px;
   position: relative;
   overflow: hidden;
 }
@@ -18,7 +19,7 @@
 .ai-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .ai-header h2 {
@@ -26,7 +27,7 @@
 }
 
 .ai-header p {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-size: 0.85rem;
 }
 
@@ -61,12 +62,12 @@
 .ai-result {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 10px;
+  padding: 18px;
   border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
   border-radius: var(--radius-sm);
   background: var(--primary-soft);
-  line-height: 1.6;
+  line-height: 1.7;
   white-space: pre-wrap; /* keep the AI's line breaks and bullet points */
   animation: fade-in 0.25s ease;
 }
@@ -96,11 +97,11 @@
 .ai-suggestions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px;
 }
 
 .ai-suggestion {
-  padding: 6px 12px;
+  padding: 8px 14px;
   border: 1px dashed var(--border);
   border-radius: 999px;
   background: transparent;

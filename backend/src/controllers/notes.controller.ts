@@ -72,7 +72,7 @@ export const summariseNote = async (req: Request, res: Response) => {
   if (!note.content.trim()) throw new AppError(400, 'Add some text to the note first');
 
   const summary = await aiService.summarise(note.content);
-  await notesService.saveSummary(userId, noteId, summary);
+  await notesService.saveSummary(userId, noteId, note.content, summary);
   res.status(200).json({ summary, cached: false });
 };
 

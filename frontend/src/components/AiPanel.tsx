@@ -55,7 +55,7 @@ export function AiPanel({ note, hasUnsavedChanges }: AiPanelProps) {
 
       <form className="ai-ask" onSubmit={handleAsk}>
         <input
-          placeholder="Ask anything about this note…"
+          placeholder="Ask about this note…"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={500}

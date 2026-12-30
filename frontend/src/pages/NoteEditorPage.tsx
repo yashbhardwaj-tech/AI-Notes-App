@@ -41,7 +41,7 @@ export function NoteEditorPage() {
   const status = saving ? 'Saving…' : savedNote === null ? 'New note' : hasUnsavedChanges ? 'Unsaved changes' : 'Saved';
 
   return (
-    <main className="page">
+    <main className="page editor-page">
       <div className="editor-topbar">
         <Link to="/" className="editor-back">
           <span className="editor-back-arrow" aria-hidden="true">

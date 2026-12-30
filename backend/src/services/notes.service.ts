@@ -67,7 +67,15 @@ export const deleteNote = async (userId: number, noteId: number) => {
   if (result.rowCount === 0) throw new AppError(404, 'Note not found');
 };
 
-/** Saves the AI summary so we don't call the AI again for the same text. */
-export const saveSummary = async (userId: number, noteId: number, summary: string) => {
-  await pool.query('UPDATE notes SET summary = $1 WHERE id = $2 AND user_id = $3', [summary, noteId, userId]);
+/**
+ * Saves the AI summary so we don't call the AI again for the same text.
+ * If the note was edited while the AI was working, the summary is old and is not saved.
+ */
+export const saveSummary = async (userId: number, noteId: number, content: string, summary: string) => {
+  await pool.query('UPDATE notes SET summary = $1 WHERE id = $2 AND user_id = $3 AND content = $4', [
+    summary,
+    noteId,
+    userId,
+    content,
+  ]);
 };

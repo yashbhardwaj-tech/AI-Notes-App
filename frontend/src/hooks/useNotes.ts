@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getNotes } from '../api/notes.api';
+import { notesCache } from '../api/notesCache';
 import type { Note, Tag } from '../types';
 import { errorMessage } from '../utils/errorMessage';
 import { useDebounce } from './useDebounce';
@@ -24,18 +25,28 @@ export function useNotes() {
     let ignore = false; // stops an old, slow reply from overwriting a newer one
     getNotes(debouncedSearch, tag)
       .then(({ notes }) => !ignore && setResult({ query, notes, error: '' }))
-      .catch((err) => !ignore && setResult({ query, notes: [], error: errorMessage(err) }));
+      .catch(
+        (err) =>
+          !ignore &&
+          setResult({
+            query,
+            notes: (!debouncedSearch.trim() && notesCache.getList(tag)) || [],
+            error: errorMessage(err),
+          }),
+      );
     return () => {
       ignore = true;
     };
   }, [debouncedSearch, tag, query]);
 
-  // Still loading if the last result is for an older search
-  const loading = result?.query !== query;
+  // Until the reply comes, show the cached list for this filter (if there is one)
+  const fresh = result?.query === query;
+  const cached = fresh || debouncedSearch.trim() ? undefined : notesCache.getList(tag);
+  const loading = !fresh && !cached;
 
   return {
-    notes: result?.notes ?? [],
-    error: result?.error ?? '',
+    notes: cached ?? result?.notes ?? [],
+    error: cached ? '' : (result?.error ?? ''),
     search,
     setSearch,
     tag,
