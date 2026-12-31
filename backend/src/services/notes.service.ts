@@ -10,7 +10,7 @@ export interface NoteInput {
   tag: Tag;
 }
 
-const NOTE_COLUMNS = 'id, title, content, tag, summary, created_at, updated_at';
+export const NOTE_COLUMNS = 'id, title, content, tag, summary, created_at, updated_at';
 
 /** All notes of one user, newest edit first. Optional search text and tag filter. */
 export const listNotes = async (userId: number, search?: string, tag?: Tag) => {
@@ -51,10 +51,10 @@ export const createNote = async (userId: number, note: NoteInput) => {
   return result.rows[0];
 };
 
-/** Replaces the whole note (PUT). The old AI summary is cleared because the text changed. */
+/** Replaces the whole note (PUT). The old AI summary and embedding are cleared because the text changed. */
 export const updateNote = async (userId: number, noteId: number, note: NoteInput) => {
   const result = await pool.query(
-    `UPDATE notes SET title = $1, content = $2, tag = $3, summary = NULL, updated_at = NOW()
+    `UPDATE notes SET title = $1, content = $2, tag = $3, summary = NULL, embedding = NULL, updated_at = NOW()
      WHERE id = $4 AND user_id = $5 RETURNING ${NOTE_COLUMNS}`,
     [note.title, note.content, note.tag, noteId, userId],
   );

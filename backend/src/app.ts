@@ -7,6 +7,10 @@ import { errorHandler } from './middleware/error.middleware.js';
 
 const app = express();
 
+// On Render, requests come through 1 proxy. This makes req.ip the user's real IP
+// (from the X-Forwarded-For header), which the rate limiter needs.
+app.set('trust proxy', 1);
+
 // Allow only our React website to call this API.
 // A "/" at the end of CLIENT_URL would make the browser block every call, so we remove it.
 app.use(cors({ origin: process.env.CLIENT_URL?.replace(/\/+$/, '') }));

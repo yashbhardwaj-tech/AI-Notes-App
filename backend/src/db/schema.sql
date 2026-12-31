@@ -25,3 +25,14 @@ CREATE TABLE IF NOT EXISTS notes (
 
 -- Makes "get all notes of a user" fast
 CREATE INDEX IF NOT EXISTS idx_notes_user_id ON notes(user_id);
+
+-- ===== Semantic search (search by meaning) =====
+-- pgvector adds a "vector" column type and distance operators to PostgreSQL
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- The note's meaning as 768 numbers (an embedding). Empty until the AI has made it.
+ALTER TABLE notes ADD COLUMN IF NOT EXISTS embedding vector(768);
+
+-- HNSW index: finds the closest vectors fast, without comparing every row.
+-- vector_cosine_ops = compare by cosine distance, the same as the search query (<=>)
+CREATE INDEX IF NOT EXISTS idx_notes_embedding ON notes USING hnsw (embedding vector_cosine_ops);
