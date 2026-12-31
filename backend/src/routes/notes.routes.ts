@@ -1,6 +1,16 @@
 import { Router } from 'express';
-import { createNote, deleteNote, getNote, listNotes, updateNote,askNote, summariseNote } from '../controllers/notes.controller.js';
+import {
+  askNote,
+  createNote,
+  deleteNote,
+  getNote,
+  listNotes,
+  semanticSearch,
+  summariseNote,
+  updateNote,
+} from '../controllers/notes.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { aiLimiter, searchLimiter } from '../middleware/rateLimit.middleware.js';
 
 const router = Router();
 
@@ -8,11 +18,14 @@ const router = Router();
 router.use(requireAuth);
 
 router.get('/', listNotes);
+// Must be above '/:id', or Express would read "semantic-search" as a note id
+router.get('/semantic-search', searchLimiter, semanticSearch);
 router.get('/:id', getNote);
 router.post('/', createNote);
 router.put('/:id', updateNote);
 router.delete('/:id', deleteNote);
-router.post('/:id/summary', summariseNote);
-router.post('/:id/ask', askNote);
+// AI calls cost money: limited per user
+router.post('/:id/summary', aiLimiter, summariseNote);
+router.post('/:id/ask', aiLimiter, askNote);
 
 export default router;

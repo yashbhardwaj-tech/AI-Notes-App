@@ -3,10 +3,18 @@ import * as notesService from '../services/notes.service.js';
 import { NoteInput, Tag, TAGS } from '../services/notes.service.js';
 import { AppError } from '../utils/AppError.js';
 import * as aiService from '../services/ai.service.js';
+import * as searchService from '../services/search.service.js';
 
 const TAG_ERROR = `Tag must be one of: ${TAGS.join(', ')}`;
 
 const isTag = (value: unknown): value is Tag => TAGS.includes(value as Tag);
+
+/** Reads the optional ?tag= filter. */
+const readTagFilter = (req: Request): Tag | undefined => {
+  const { tag } = req.query;
+  if (tag !== undefined && !isTag(tag)) throw new AppError(400, TAG_ERROR);
+  return tag;
+};
 
 /** Reads :id from the URL. "abc" or "0" gives 400. */
 const readNoteId = (req: Request) => {
@@ -29,9 +37,15 @@ const readNoteInput = (req: Request): NoteInput => {
 /** GET /api/notes?search=react&tag=Study */
 export const listNotes = async (req: Request, res: Response) => {
   const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
-  const { tag } = req.query;
-  if (tag !== undefined && !isTag(tag)) throw new AppError(400, TAG_ERROR);
-  const notes = await notesService.listNotes(req.userId as number, search || undefined, tag);
+  const notes = await notesService.listNotes(req.userId as number, search || undefined, readTagFilter(req));
+  res.status(200).json({ notes });
+};
+
+/** GET /api/notes/semantic-search?q=food&tag=Study  (search by meaning) */
+export const semanticSearch = async (req: Request, res: Response) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (!q || q.length > 200) throw new AppError(400, 'Search text is required (max 200 characters)');
+  const notes = await searchService.semanticSearch(req.userId as number, q, readTagFilter(req));
   res.status(200).json({ notes });
 };
 
@@ -45,12 +59,15 @@ export const getNote = async (req: Request, res: Response) => {
 export const createNote = async (req: Request, res: Response) => {
   const note = await notesService.createNote(req.userId as number, readNoteInput(req));
   res.status(201).json({ note });
+  // In the background, so saving doesn't wait for the AI
+  void searchService.refreshEmbedding(note);
 };
 
 /** PUT /api/notes/:id */
 export const updateNote = async (req: Request, res: Response) => {
   const note = await notesService.updateNote(req.userId as number, readNoteId(req), readNoteInput(req));
   res.status(200).json({ note });
+  void searchService.refreshEmbedding(note); // text changed: new meaning
 };
 
 /** DELETE /api/notes/:id */
