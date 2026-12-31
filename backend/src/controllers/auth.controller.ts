@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as authService from '../services/auth.service.js';
+import { embedNotes } from '../services/search.service.js';
 import { AppError } from '../utils/AppError.js';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
@@ -28,4 +29,13 @@ export const login = async (req: Request, res: Response) => {
 export const me = async (req: Request, res: Response) => {
   const user = await authService.getUserById(req.userId as number);
   res.status(200).json({ user });
+};
+
+/** POST /api/auth/demo: a new demo account with sample notes, logged in. */
+export const demo = async (_req: Request, res: Response) => {
+  const { user, token, notes } = await authService.createDemoUser();
+  // Wait for the embeddings (one AI call), so AI search and chat work at once.
+  // If the AI is down, the demo still opens; the next server start fills them in.
+  await embedNotes(notes).catch((error) => console.error('Demo embeddings failed:', error));
+  res.status(201).json({ user, token });
 };

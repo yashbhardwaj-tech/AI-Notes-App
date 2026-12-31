@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
+import { DemoButton } from '../components/DemoButton';
 import { useAuth } from '../context/useAuth';
 import { errorMessage } from '../utils/errorMessage';
 
@@ -75,6 +76,7 @@ export function SignupPage() {
         <p className="muted auth-switch">
           Have an account? <Link to="/login">Log in</Link>
         </p>
+        <DemoButton />
       </form>
     </AuthLayout>
   );

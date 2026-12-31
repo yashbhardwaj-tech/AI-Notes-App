@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { loginRequest, meRequest, signupRequest } from '../api/auth.api';
+import { demoRequest, loginRequest, meRequest, signupRequest } from '../api/auth.api';
 import { tokenStorage } from '../api/client';
 import { notesCache } from '../api/notesCache';
 import type { User } from '../types';
@@ -35,6 +35,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(user);
   }, []);
 
+  const demo = useCallback(async (goTo: () => void) => {
+    const { user, token } = await demoRequest();
+    notesCache.clear();
+    tokenStorage.set(token);
+    // React Router navigates in a transition; putting setUser in the same transition
+    // makes React show both in one render, so the login page never redirects to "/" first
+    startTransition(() => {
+      goTo();
+      setUser(user);
+    });
+  }, []);
+
   const logout = useCallback(() => {
     notesCache.clear();
     tokenStorage.clear();
@@ -42,8 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout }),
-    [user, loading, login, signup, logout],
+    () => ({ user, loading, login, signup, demo, logout }),
+    [user, loading, login, signup, demo, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
