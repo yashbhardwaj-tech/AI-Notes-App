@@ -4,11 +4,13 @@ A full stack notes app. Users sign up, write notes, organise them with tags, sea
 
 **Live demo:** https://ai-notes-app-xi-nine.vercel.app (first load can take ~50 seconds while the free backend wakes up)
 
+> **Try the demo - no signup needed:** click **Try the demo** in the live app to explore **7 sample notes** instantly (search, tags, AI summaries, Ask AI). Live: https://ai-notes-app-xi-nine.vercel.app/
+
 > The backend runs on a free plan that sleeps when idle, so the first request can take about 50 seconds.
 
 ## Features
-
-- Sign up and log in with JWT authentication; passwords hashed with bcrypt
+- **Try the demo (no signup)**: explore 7 sample notes instantly
+  - Sign up and log in with JWT authentication; passwords hashed with bcrypt
 - Create, edit and delete notes
 - Tag each note as **Work**, **Study** or **Personal**
 - Search notes by title or content (debounced), and filter by tag
