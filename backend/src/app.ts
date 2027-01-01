@@ -3,6 +3,7 @@ import cors from 'cors';
 import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import notesRoutes from './routes/notes.routes.js';
+import tagsRoutes from './routes/tags.routes.js';
 import { errorHandler } from './middleware/error.middleware.js';
 
 const app = express();
@@ -22,6 +23,7 @@ app.use(express.json());
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', notesRoutes);
+app.use('/api/tags', tagsRoutes);
 
 // Must be last: catches errors from all routes
 app.use(errorHandler);

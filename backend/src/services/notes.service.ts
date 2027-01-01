@@ -1,8 +1,8 @@
 import { pool } from '../db/index.js';
 import { AppError } from '../utils/AppError.js';
 
-export const TAGS = ['Work', 'Study', 'Personal'] as const;
-export type Tag = (typeof TAGS)[number];
+/** The name of a tag: Work, Study, Personal or one the user made (see tags.service.ts) */
+export type Tag = string;
 
 export interface NoteInput {
   title: string;

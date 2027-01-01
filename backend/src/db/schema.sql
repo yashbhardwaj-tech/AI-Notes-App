@@ -16,8 +16,7 @@ CREATE TABLE IF NOT EXISTS notes (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- foreign key to users
   title      VARCHAR(200) NOT NULL,
   content    TEXT NOT NULL DEFAULT '',
-  tag        VARCHAR(20) NOT NULL DEFAULT 'Personal'
-             CHECK (tag IN ('Work', 'Study', 'Personal')),             -- only these 3 tags
+  tag        VARCHAR(20) NOT NULL DEFAULT 'Personal',                 -- Work, Study, Personal or a name from "tags"
   summary    TEXT,                                                     -- saved AI summary (can be empty)
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
@@ -25,6 +24,20 @@ CREATE TABLE IF NOT EXISTS notes (
 
 -- Pinned notes stay at the top of the list
 ALTER TABLE notes ADD COLUMN IF NOT EXISTS pinned BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Tags a user made. Work, Study and Personal are not in here: every user always has them.
+CREATE TABLE IF NOT EXISTS tags (
+  id      SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name    VARCHAR(20) NOT NULL,
+  color   VARCHAR(20) NOT NULL
+);
+
+-- "Gym" and "gym" are the same tag. Also makes "get all tags of a user" fast.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tags_user_name ON tags(user_id, LOWER(name));
+
+-- Older databases only allowed the 3 fixed tags
+ALTER TABLE notes DROP CONSTRAINT IF EXISTS notes_tag_check;
 
 -- Makes "get all notes of a user" fast
 CREATE INDEX IF NOT EXISTS idx_notes_user_id ON notes(user_id);

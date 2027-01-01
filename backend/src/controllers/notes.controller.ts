@@ -1,18 +1,15 @@
 import { Request, Response } from 'express';
 import * as notesService from '../services/notes.service.js';
-import { NoteInput, Tag, TAGS } from '../services/notes.service.js';
+import { NoteInput, Tag } from '../services/notes.service.js';
+import * as tagsService from '../services/tags.service.js';
 import { AppError } from '../utils/AppError.js';
 import * as aiService from '../services/ai.service.js';
 import * as searchService from '../services/search.service.js';
 
-const TAG_ERROR = `Tag must be one of: ${TAGS.join(', ')}`;
-
-const isTag = (value: unknown): value is Tag => TAGS.includes(value as Tag);
-
-/** Reads the optional ?tag= filter. */
+/** Reads the optional ?tag= filter. A tag nobody made simply finds no notes. */
 const readTagFilter = (req: Request): Tag | undefined => {
   const { tag } = req.query;
-  if (tag !== undefined && !isTag(tag)) throw new AppError(400, TAG_ERROR);
+  if (tag !== undefined && typeof tag !== 'string') throw new AppError(400, 'Tag must be text');
   return tag;
 };
 
@@ -23,14 +20,16 @@ const readNoteId = (req: Request) => {
   return id;
 };
 
-/** Checks the body of create/edit. Title is required, tag must be Work/Study/Personal. */
-const readNoteInput = (req: Request): NoteInput => {
+/** Checks the body of create/edit. Title is required, the user must have the tag. */
+const readNoteInput = async (req: Request): Promise<NoteInput> => {
   const { title, content = '', tag = 'Personal' } = req.body ?? {};
   if (typeof title !== 'string' || !title.trim() || title.length > 200) {
     throw new AppError(400, 'Title is required (max 200 characters)');
   }
   if (typeof content !== 'string') throw new AppError(400, 'Content must be text');
-  if (!isTag(tag)) throw new AppError(400, TAG_ERROR);
+  if (typeof tag !== 'string' || !(await tagsService.hasTag(req.userId as number, tag))) {
+    throw new AppError(400, 'This tag does not exist. Choose another one');
+  }
   return { title: title.trim(), content, tag };
 };
 
@@ -57,7 +56,7 @@ export const getNote = async (req: Request, res: Response) => {
 
 /** POST /api/notes */
 export const createNote = async (req: Request, res: Response) => {
-  const note = await notesService.createNote(req.userId as number, readNoteInput(req));
+  const note = await notesService.createNote(req.userId as number, await readNoteInput(req));
   res.status(201).json({ note });
   // In the background, so saving doesn't wait for the AI
   void searchService.refreshEmbedding(note);
@@ -65,7 +64,7 @@ export const createNote = async (req: Request, res: Response) => {
 
 /** PUT /api/notes/:id */
 export const updateNote = async (req: Request, res: Response) => {
-  const note = await notesService.updateNote(req.userId as number, readNoteId(req), readNoteInput(req));
+  const note = await notesService.updateNote(req.userId as number, readNoteId(req), await readNoteInput(req));
   res.status(200).json({ note });
   void searchService.refreshEmbedding(note); // text changed: new meaning
 };
