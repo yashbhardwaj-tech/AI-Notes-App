@@ -10,7 +10,7 @@ export interface NoteInput {
   tag: Tag;
 }
 
-export const NOTE_COLUMNS = 'id, title, content, tag, summary, created_at, updated_at';
+export const NOTE_COLUMNS = 'id, title, content, tag, summary, pinned, created_at, updated_at';
 
 /** All notes of one user, newest edit first. Optional search text and tag filter. */
 export const listNotes = async (userId: number, search?: string, tag?: Tag) => {
@@ -57,6 +57,16 @@ export const updateNote = async (userId: number, noteId: number, note: NoteInput
     `UPDATE notes SET title = $1, content = $2, tag = $3, summary = NULL, embedding = NULL, updated_at = NOW()
      WHERE id = $4 AND user_id = $5 RETURNING ${NOTE_COLUMNS}`,
     [note.title, note.content, note.tag, noteId, userId],
+  );
+  if (result.rowCount === 0) throw new AppError(404, 'Note not found');
+  return result.rows[0];
+};
+
+/** Pin or unpin. The text stays the same, so the summary, the embedding and updated_at stay too. */
+export const pinNote = async (userId: number, noteId: number, pinned: boolean) => {
+  const result = await pool.query(
+    `UPDATE notes SET pinned = $1 WHERE id = $2 AND user_id = $3 RETURNING ${NOTE_COLUMNS}`,
+    [pinned, noteId, userId],
   );
   if (result.rowCount === 0) throw new AppError(404, 'Note not found');
   return result.rows[0];

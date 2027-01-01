@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- Pinned notes stay at the top of the list
+ALTER TABLE notes ADD COLUMN IF NOT EXISTS pinned BOOLEAN NOT NULL DEFAULT FALSE;
+
 -- Makes "get all notes of a user" fast
 CREATE INDEX IF NOT EXISTS idx_notes_user_id ON notes(user_id);
 

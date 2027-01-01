@@ -70,6 +70,14 @@ export const updateNote = async (req: Request, res: Response) => {
   void searchService.refreshEmbedding(note); // text changed: new meaning
 };
 
+/** PUT /api/notes/:id/pin  body: { "pinned": true } */
+export const pinNote = async (req: Request, res: Response) => {
+  const { pinned } = req.body ?? {};
+  if (typeof pinned !== 'boolean') throw new AppError(400, 'Pinned must be true or false');
+  const note = await notesService.pinNote(req.userId as number, readNoteId(req), pinned);
+  res.status(200).json({ note });
+};
+
 /** DELETE /api/notes/:id */
 export const deleteNote = async (req: Request, res: Response) => {
   await notesService.deleteNote(req.userId as number, readNoteId(req));

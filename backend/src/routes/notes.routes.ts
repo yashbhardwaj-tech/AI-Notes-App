@@ -5,6 +5,7 @@ import {
   deleteNote,
   getNote,
   listNotes,
+  pinNote,
   semanticSearch,
   summariseNote,
   updateNote,
@@ -23,6 +24,7 @@ router.get('/semantic-search', searchLimiter, semanticSearch);
 router.get('/:id', getNote);
 router.post('/', createNote);
 router.put('/:id', updateNote);
+router.put('/:id/pin', pinNote);
 router.delete('/:id', deleteNote);
 // AI calls cost money: limited per user
 router.post('/:id/summary', aiLimiter, summariseNote);
